@@ -1,0 +1,119 @@
+:root {
+  --pink: #b2427f;
+  --pink-light: #f29ac4;
+  --paper: #fff3ee;
+  --font: "Itim", "Comic Sans MS", cursive;
+  --lines: repeating-linear-gradient(transparent 0 25px, rgba(178, 66, 127, .13) 25px 26px);
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: radial-gradient(ellipse at 50% 40%, #1a0d18 0%, #040306 75%); }
+
+canvas#cvs { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+#dim { position: fixed; inset: 0; background: #000; opacity: 0; transition: opacity 1.4s; pointer-events: none; }
+#dim.on { opacity: .82; }
+
+#card {
+  position: fixed; left: 50%; top: 50%;
+  width: min(340px, 86vw); height: min(440px, 74vh);
+  transform: translate(-50%, -46%) scale(.9);
+  opacity: 0; pointer-events: none;
+  transition: opacity 1s, transform 1s cubic-bezier(.2, .8, .2, 1);
+}
+#card.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+.sheet { position: absolute; border-radius: 4px; }
+.back  { inset: 14px -22px -14px 22px; background: #f8ecaa; transform: rotate(1.6deg); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+
+.paper, .vpaper {
+  background: var(--paper) var(--lines);
+  border: 1px solid rgba(178, 66, 127, .25);
+  color: var(--pink); font-family: var(--font); text-align: center; box-sizing: border-box;
+}
+.paper h2, .vpaper h2 { font-weight: 400; text-shadow: 1px 1px 0 rgba(242, 154, 196, .5); }
+
+.paper {
+  inset: 0; overflow: hidden; padding: 70px 34px 24px 44px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+}
+.paper h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: .5px; min-height: 30px; }
+.paper p  { margin: 0 0 10px; font-size: 15px; line-height: 1.32; min-height: 1px; white-space: pre-line; }
+.paper p.sign { margin-top: 4px; font-size: 18px; letter-spacing: .6px; text-transform: uppercase; }
+
+.holes {
+  position: absolute; left: -7px; top: 34px; bottom: 20px; width: 20px;
+  background: radial-gradient(ellipse 8px 5px at 10px 50%, #111 0 90%, transparent 100%) 0 0 / 20px 34px repeat-y;
+}
+
+.clip {
+  position: absolute; left: 22px; top: -22px; width: 18px; height: 78px; z-index: 3;
+  border: 4px solid #e86aa6; border-radius: 10px; transform: rotate(-4deg);
+}
+.clip::after {
+  content: ""; position: absolute; left: 4px; top: 12px; width: 6px; height: 54px;
+  border: 3px solid #e86aa6; border-radius: 6px;
+}
+
+.heart {
+  position: absolute; right: -12px; top: -14px; width: 66px; height: 40px; z-index: 3;
+  background: var(--pink-light); transform: rotate(-4deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
+}
+.heart::after {
+  content: "♥"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #e0457f; font-size: 26px; animation: beat 1.3s ease-in-out infinite;
+}
+#card.show .heart { pointer-events: auto; cursor: pointer; transition: transform .2s; }
+#card.show .heart:hover { transform: rotate(-4deg) scale(1.12); }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
+
+.caret::after {
+  content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 1px;
+  background: var(--pink); vertical-align: -2px; animation: blink .8s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+#fall { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.fi   { position: absolute; top: 0; will-change: transform; animation: drop linear forwards; }
+@keyframes drop {
+  0%   { transform: translate3d(0, -30vh, 0) rotate(var(--r0)); }
+  50%  { transform: translate3d(var(--sx), 50vh, 0) rotate(var(--r1)); }
+  100% { transform: translate3d(0, 130vh, 0) rotate(var(--r2)); }
+}
+.snow { border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .7); }
+
+.pol, .vpic { background: #fff; box-sizing: border-box; }
+.pol img, .pol .ph, .vpic img, .vpic .ph {
+  width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border: 1px solid rgba(0, 0, 0, .12);
+}
+.pol .ph, .vpic .ph { display: grid; place-items: center; }
+
+.pol { width: clamp(90px, 22vw, 130px); padding: 6px 6px 22px; box-shadow: 0 6px 16px rgba(0, 0, 0, .55); pointer-events: auto; cursor: pointer; }
+.pol .ph  { font-size: 38px; }
+
+#view {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; cursor: pointer;
+  background: rgba(0, 0, 0, .72); opacity: 0; pointer-events: none; transition: opacity .35s;
+}
+#view.on { opacity: 1; pointer-events: auto; }
+
+.vwrap { position: relative; width: min(340px, 84vw); height: min(480px, 80vh); transform: scale(.85); transition: transform .45s cubic-bezier(.2, .9, .2, 1.2); }
+#view.on .vwrap { transform: scale(1); }
+
+.vpaper {
+  position: absolute; left: -4%; right: -4%; bottom: 0; height: 52%; padding: 28% 26px 14px;
+  border-radius: 4px; transform: rotate(5deg); box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
+}
+.vpaper h2 { margin: 0 0 4px; font-size: 20px; }
+.vpaper p  { margin: 0 0 6px; font-size: 14px; line-height: 1.3; white-space: pre-line; }
+.vpaper p.sign { font-size: 16px; letter-spacing: .6px; text-transform: uppercase; }
+
+.vpic {
+  position: absolute; top: 0; left: 50%; width: 84%; padding: 10px 10px 36px;
+  transform: translateX(-50%) rotate(-3deg); box-shadow: 0 10px 28px rgba(0, 0, 0, .65);
+}
+.vpic .ph { font-size: 80px; }
+.vpic::after {
+  content: "♥ Merry Christmas ♥"; position: absolute; left: 0; right: 0; bottom: 8px;
+  text-align: center; font: 15px var(--font); color: var(--pink);
+}
